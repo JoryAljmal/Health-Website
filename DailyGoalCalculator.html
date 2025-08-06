@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>حاسبة الأهداف اليومية من السعرات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        :root {
+            --primary-green: #81C784;
+            --primary-teal: #00A388;
+            --white: #fff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--white);
+            color: var(--text-color);
+            direction: rtl;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .home-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 28px;
+            color: var(--primary-teal);
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+
+        .home-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .particles-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .calculator-container {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .calculator-container h1, .calculator-container h2 {
+            color: var(--primary-teal);
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .calculator-container h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            background-color: #f9f9f9;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-teal);
+        }
+        
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--primary-green), var(--primary-teal));
+            color: var(--white);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .goal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .goal-option {
+            background-color: #f0f0f0;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid #ddd;
+        }
+        
+        .goal-option:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .goal-option.selected {
+            background-color: var(--primary-teal);
+            color: var(--white);
+            border-color: var(--primary-teal);
+        }
+        
+        .goal-option i {
+            color: var(--primary-teal);
+            font-size: 24px;
+            margin-left: 10px;
+        }
+
+        .goal-option.selected i.fa-solid {
+            color: var(--white);
+        }
+
+        .goal-option-content {
+            display: flex;
+            align-items: center;
+        }
+
+        .goal-option-content .name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .goal-option .check-icon {
+            color: #fff;
+            font-size: 24px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            margin-right: 10px;
+        }
+
+        .goal-option.selected .check-icon {
+            opacity: 1;
+        }
+
+        #result-view .result-box {
+            background-color: #f0f0f0;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        #result-view .result-title {
+            font-size: 22px;
+            color: var(--primary-teal);
+            margin-bottom: 10px;
+        }
+        
+        #result-view .result-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary-teal);
+        }
+
+        #result-view .unit {
+            font-size: 20px;
+            margin-right: 5px;
+        }
+        
+        @media screen and (max-width: 600px) {
+            .home-icon {
+                font-size: 24px;
+                top: 15px;
+                right: 15px;
+            }
+
+            .calculator-container {
+                padding: 30px 20px;
+            }
+
+            .calculator-container h1 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+
+            .calculator-container h2 {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .form-group input, .form-group select {
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+            
+            .goal-option {
+                padding: 15px;
+            }
+            
+            .goal-option-content .name {
+                font-size: 16px;
+            }
+            
+            .goal-option i {
+                font-size: 20px;
+            }
+
+            #result-view .result-value {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-icon">
+        <i class="fas fa-home"></i>
+    </a>
+
+    <div class="particles-container"></div>
+
+    <div class="calculator-container">
+        
+        <div id="data-view" class="view active">
+            <h1>حاسبة السعرات الحرارية اليومية</h1>
+            <form id="personal-data-form">
+                <div class="form-group">
+                    <label for="gender">الجنس</label>
+                    <select id="gender" required>
+                        <option value="">اختر</option>
+                        <option value="male">ذكر</option>
+                        <option value="female">أنثى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="age">العمر</label>
+                    <input type="number" id="age" min="1" required/>
+                </div>
+                <div class="form-group">
+                    <label for="height">الطول</label>
+                    <input type="number" id="height" min="1" required/>
+                </div>
+                <div class="form-group">
+                    <label for="weight">الوزن</label>
+                    <input type="number" id="weight" min="1" required/>
+                </div>
+                <button type="submit" class="btn">الخطوة التالية</button>
+            </form>
+        </div>
+
+        <div id="goal-view" class="view">
+            <h2>حدد هدفك</h2>
+            <div class="goal-options">
+                <div class="goal-option" data-goal="lose">
+                    <div class="goal-option-content">
+                        <i class="fa-solid fa-weight-scale icon"></i>
+                        <span class="name">إنقاص الوزن</span>
+                    </div>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+                <div class="goal-option" data-goal="maintain">
+                    <div class="goal-option-content">
+                        <i class="fa-solid fa-equals icon"></i>
+                        <span class="name">المحافظة على الوزن</span>
+                    </div>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+                <div class="goal-option" data-goal="gain">
+                    <div class="goal-option-content">
+                        <i class="fa-solid fa-arrow-up icon"></i>
+                        <span class="name">زيادة الوزن</span>
+                    </div>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+            </div>
+            <button id="calculate-result-btn" class="btn">احسب سعراتي</button>
+        </div>
+
+        <div id="result-view" class="view">
+            <h2>سعراتك اليومية الموصى بها</h2>
+            <div class="result-box">
+                <p class="result-title">للوصول إلى هدفك، تحتاج إلى:</p>
+                <div class="result-value">
+                    <span id="final-calories"></span>
+                    <span class="unit">سعرة حرارية</span>
+                </div>
+            </div>
+            <button id="macro-link-btn" class="btn">خطة غذائية حسب سعراتك</button>
+            <button id="restart-btn" class="btn">إعادة الحساب</button>
+        </div>
+
+    </div>
+
+    <script>
+        const particlesContainer = document.querySelector('.particles-container');
+        const colors = ['#a7e9a9', '#80cbc4', '#c8e6c9', '#b2dfdb', '#e0f2f1'];
+        const particleCount = 50;
+        const particles = [];
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+
+            const size = Math.random() * 10 + 5;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+            const startX = Math.random() * window.innerWidth;
+            const startY = Math.random() * window.innerHeight;
+
+            particle.style.left = `${startX}px`;
+            particle.style.top = `${startY}px`;
+
+            particlesContainer.appendChild(particle);
+
+            particles.push({
+                el: particle,
+                x: startX,
+                y: startY,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: (Math.random() - 0.5) * 0.4
+            });
+        }
+
+        function animateParticles() {
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x <= 0 || p.x >= window.innerWidth - p.el.offsetWidth) p.vx *= -1;
+                if (p.y <= 0 || p.y >= window.innerHeight - p.el.offsetHeight) p.vy *= -1;
+
+                p.el.style.left = `${p.x}px`;
+                p.el.style.top = `${p.y}px`;
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        const dataView = document.getElementById('data-view');
+        const goalView = document.getElementById('goal-view');
+        const resultView = document.getElementById('result-view');
+        
+        const personalDataForm = document.getElementById('personal-data-form');
+        const goalOptions = document.querySelectorAll('.goal-option');
+        const calculateResultBtn = document.getElementById('calculate-result-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const finalCaloriesEl = document.getElementById('final-calories');
+
+        const macroLinkBtn = document.getElementById('macro-link-btn');
+        let bmr = 0;
+        let finalCalories = 0;
+        let selectedGoal = null;
+
+        function switchView(fromView, toView) {
+            fromView.classList.remove('active');
+            toView.classList.add('active');
+        }
+
+        function calculateBMR(gender, age, height, weight) {
+            if (gender === 'male') {
+                return 66.5 + (13.75 * weight) + (5.003 * height) - (6.755 * age);
+            } else { // female
+                return 655.1 + (9.563 * weight) + (1.850 * height) - (4.676 * age);
+            }
+        }
+        
+        function calculateCalories(bmr, goal) {
+            let finalCalories = 0;
+            
+            if (goal === 'lose') {
+                finalCalories = bmr - 500;
+            } else if (goal === 'gain') {
+                finalCalories = bmr + 500;
+            } else { // maintain
+                finalCalories = bmr;
+            }
+            
+            return Math.round(finalCalories);
+        }
+
+        personalDataForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            
+            const gender = document.getElementById('gender').value;
+            const age = parseFloat(document.getElementById('age').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+
+            if (isNaN(age) || isNaN(height) || isNaN(weight) || age <= 0 || height <= 0 || weight <= 0) {
+                alert('الرجاء إدخال بيانات صحيحة.');
+                return;
+            }
+            
+            bmr = calculateBMR(gender, age, height, weight);
+            
+            switchView(dataView, goalView);
+            goalOptions.forEach(opt => opt.classList.remove('selected'));
+            selectedGoal = null;
+            calculateResultBtn.disabled = true;
+            calculateResultBtn.style.opacity = 0.6;
+            calculateResultBtn.style.cursor = 'not-allowed';
+        });
+
+        goalOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                goalOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedGoal = option.getAttribute('data-goal');
+
+                calculateResultBtn.disabled = false;
+                calculateResultBtn.style.opacity = 1;
+                calculateResultBtn.style.cursor = 'pointer';
+            });
+        });
+
+        calculateResultBtn.addEventListener('click', () => {
+            if (selectedGoal) {
+                finalCalories = calculateCalories(bmr, selectedGoal);
+                finalCaloriesEl.textContent = finalCalories;
+                switchView(goalView, resultView);
+                
+                macroLinkBtn.onclick = () => {
+                    window.location.href = `PersonalDeitPlan.html?calories=${finalCalories}`;
+                };
+
+            } else {
+                alert('الرجاء اختيار هدفك أولاً.');
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            personalDataForm.reset();
+            switchView(resultView, dataView);
+        });
+    </script>
+</body>
+</html>

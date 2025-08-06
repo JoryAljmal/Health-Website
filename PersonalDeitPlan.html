@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>خطة غذائية حسب سعراتك اليومية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        :root {
+            --primary-green: #81C784;
+            --primary-teal: #00A388;
+            --white: #fff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--white);
+            color: var(--text-color);
+            direction: rtl;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .home-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 28px;
+            color: var(--primary-teal);
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+
+        .home-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+        
+        .particles-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        
+        .calculator-container {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .calculator-container h1, .calculator-container h2 {
+            color: var(--primary-teal);
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .calculator-container h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            background-color: #f9f9f9;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-teal);
+        }
+        
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--primary-green), var(--primary-teal));
+            color: var(--white);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .macro-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .macro-option {
+            background-color: #f0f0f0;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid #ddd;
+        }
+        
+        .macro-option:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .macro-option.selected {
+            background-color: var(--primary-teal);
+            color: var(--white);
+            border-color: var(--primary-teal);
+        }
+        
+        .macro-option.selected i.fa-solid {
+            color: var(--white);
+        }
+        
+        .macro-option-content {
+            text-align: right;
+        }
+
+        .macro-option-content .name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .macro-option-content .details {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .macro-option .check-icon {
+            color: #fff;
+            font-size: 24px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            margin-right: 10px;
+        }
+
+        .macro-option.selected .check-icon {
+            opacity: 1;
+        }
+        
+        #result-view .result-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        #result-view .result-box {
+            background-color: #f0f0f0;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        #result-view .result-title {
+            font-size: 22px;
+            color: var(--primary-teal);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        #result-view .result-value {
+            font-size: 40px;
+            font-weight: bold;
+            color: var(--primary-teal);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        #result-view .small-text {
+            font-size: 16px;
+            color: var(--text-color);
+            display: block;
+        }
+
+        #result-view .unit {
+            font-size: 18px;
+            margin-right: 5px;
+        }
+
+        @media screen and (max-width: 600px) {
+            .home-icon {
+                font-size: 24px;
+                top: 15px;
+                right: 15px;
+            }
+
+            .calculator-container {
+                padding: 30px 20px;
+            }
+
+            .calculator-container h1, .calculator-container h2 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+            
+            .macro-option {
+                padding: 15px;
+            }
+            
+            .macro-option-content .name {
+                font-size: 16px;
+            }
+            
+            #result-view .result-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            #result-view .result-value {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-icon">
+        <i class="fas fa-home"></i>
+    </a>
+
+    <div class="particles-container"></div>
+
+    <div class="calculator-container">
+        
+        <div id="calorie-input-view" class="view active">
+            <h1>خطة غذائية حسب سعراتك اليومية</h1>
+            <form id="calories-form">
+                <div class="form-group">
+                    <label for="daily-calories">إجمالي السعرات الحرارية اليومية</label>
+                    <input type="number" id="daily-calories" min="1" required/>
+                </div>
+                <button type="submit" class="btn">الخطوة التالية</button>
+            </form>
+        </div>
+
+        <div id="macro-options-view" class="view">
+            <h2>حدد النظام المناسب لك</h2>
+            <div class="macro-options">
+                <div class="macro-option" data-protein="40" data-carbs="40" data-fat="20">
+                    <div class="macro-option-content">
+                        <span class="name">نظام عالي البروتين</span>
+                        <p class="details">بروتين: 40%، كربوهيدرات: 40%، دهون: 20%</p>
+                    </div>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+                <div class="macro-option" data-protein="30" data-carbs="50" data-fat="20">
+                    <div class="macro-option-content">
+                        <span class="name">نظام متوازن</span>
+                        <p class="details">بروتين: 30%، كربوهيدرات: 50%، دهون: 20%</p>
+                    </div>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+                <div class="macro-option" data-protein="20" data-carbs="40" data-fat="40">
+                    <div class="macro-option-content">
+                        <span class="name">نظام عالي الدهون</span>
+                        <p class="details">بروتين: 20%، كربوهيدرات: 40%، دهون: 40%</p>
+                    </div>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+            </div>
+            <button id="calculate-btn" class="btn" disabled>احسب</button>
+        </div>
+
+        <div id="result-view" class="view">
+            <h2>الخطة حسب اختيار النظام</h2>
+            <div class="result-grid">
+                <div class="result-box">
+                    <p class="result-title">البروتين</p>
+                    <span class="result-value">
+                        <span id="protein-result"></span>
+                        <span class="unit">جرام</span>
+                    </span>
+                    <span class="small-text">أي ما يعادل <span id="protein-cal-result"></span> سعرة حرارية</span>
+                </div>
+                <div class="result-box">
+                    <p class="result-title">الكربوهيدرات</p>
+                    <span class="result-value">
+                        <span id="carbs-result"></span>
+                        <span class="unit">جرام</span>
+                    </span>
+                    <span class="small-text">أي ما يعادل <span id="carbs-cal-result"></span> سعرة حرارية</span>
+                </div>
+                <div class="result-box">
+                    <p class="result-title">الدهون</p>
+                    <span class="result-value">
+                        <span id="fat-result"></span>
+                        <span class="unit">جرام</span>
+                    </span>
+                    <span class="small-text">أي ما يعادل <span id="fat-cal-result"></span> سعرة حرارية</span>
+                </div>
+            </div>
+            <button id="restart-btn" class="btn">إعادة الحساب</button>
+        </div>
+
+    </div>
+
+    <script>
+        const particlesContainer = document.querySelector('.particles-container');
+        const colors = ['#a7e9a9', '#80cbc4', '#c8e6c9', '#b2dfdb', '#e0f2f1'];
+        const particleCount = 50;
+        const particles = [];
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+
+            const size = Math.random() * 10 + 5;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+            const startX = Math.random() * window.innerWidth;
+            const startY = Math.random() * window.innerHeight;
+
+            particle.style.left = `${startX}px`;
+            particle.style.top = `${startY}px`;
+
+            particlesContainer.appendChild(particle);
+
+            particles.push({
+                el: particle,
+                x: startX,
+                y: startY,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: (Math.random() - 0.5) * 0.4
+            });
+        }
+
+        function animateParticles() {
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x <= 0 || p.x >= window.innerWidth - p.el.offsetWidth) p.vx *= -1;
+                if (p.y <= 0 || p.y >= window.innerHeight - p.el.offsetHeight) p.vy *= -1;
+
+                p.el.style.left = `${p.x}px`;
+                p.el.style.top = `${p.y}px`;
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+        
+        const calorieInputView = document.getElementById('calorie-input-view');
+        const macroOptionsView = document.getElementById('macro-options-view');
+        const resultView = document.getElementById('result-view');
+        
+        const caloriesForm = document.getElementById('calories-form');
+        const dailyCaloriesInput = document.getElementById('daily-calories');
+        const nextStepBtn = caloriesForm.querySelector('.btn'); 
+        const macroOptions = document.querySelectorAll('.macro-option');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        const proteinResultEl = document.getElementById('protein-result');
+        const carbsResultEl = document.getElementById('carbs-result');
+        const fatResultEl = document.getElementById('fat-result');
+        
+        const proteinCalResultEl = document.getElementById('protein-cal-result');
+        const carbsCalResultEl = document.getElementById('carbs-cal-result');
+        const fatCalResultEl = document.getElementById('fat-cal-result');
+        
+        let dailyCalories = 0;
+        let selectedRatios = null;
+
+        function switchView(fromView, toView) {
+            fromView.classList.remove('active');
+            toView.classList.add('active');
+        }
+        
+        function calculateMacros(calories, proteinP, carbsP, fatP) {
+            const proteinCals = calories * proteinP;
+            const carbsCals = calories * carbsP;
+            const fatCals = calories * fatP;
+            
+            return {
+                protein: {
+                    grams: Math.round(proteinCals / 4),
+                    calories: Math.round(proteinCals)
+                },
+                carbs: {
+                    grams: Math.round(carbsCals / 4),
+                    calories: Math.round(carbsCals)
+                },
+                fat: {
+                    grams: Math.round(fatCals / 9),
+                    calories: Math.round(fatCals)
+                }
+            };
+        }
+
+        caloriesForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            
+            dailyCalories = parseFloat(dailyCaloriesInput.value);
+
+            if (isNaN(dailyCalories) || dailyCalories <= 0) {
+                alert('الرجاء إدخال سعرات حرارية صحيحة.');
+                return;
+            }
+            
+            switchView(calorieInputView, macroOptionsView);
+            macroOptions.forEach(opt => opt.classList.remove('selected'));
+            selectedRatios = null;
+            calculateBtn.disabled = true;
+            calculateBtn.style.opacity = 0.6;
+            calculateBtn.style.cursor = 'not-allowed';
+        });
+
+        macroOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                macroOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                
+                selectedRatios = {
+                    protein: parseFloat(option.getAttribute('data-protein')) / 100,
+                    carbs: parseFloat(option.getAttribute('data-carbs')) / 100,
+                    fat: parseFloat(option.getAttribute('data-fat')) / 100
+                };
+                
+                calculateBtn.disabled = false;
+                calculateBtn.style.opacity = 1;
+                calculateBtn.style.cursor = 'pointer';
+            });
+        });
+
+        calculateBtn.addEventListener('click', () => {
+            if (selectedRatios) {
+                const macros = calculateMacros(
+                    dailyCalories,
+                    selectedRatios.protein,
+                    selectedRatios.carbs,
+                    selectedRatios.fat
+                );
+                
+                proteinResultEl.textContent = macros.protein.grams;
+                carbsResultEl.textContent = macros.carbs.grams;
+                fatResultEl.textContent = macros.fat.grams;
+
+                proteinCalResultEl.textContent = macros.protein.calories;
+                carbsCalResultEl.textContent = macros.carbs.calories;
+                fatCalResultEl.textContent = macros.fat.calories;
+                
+                switchView(macroOptionsView, resultView);
+            } else {
+                alert('الرجاء اختيار النظام أولاً.');
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            caloriesForm.reset();
+            switchView(resultView, calorieInputView);
+        });
+
+        window.onload = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const caloriesParam = urlParams.get('calories');
+
+            if (caloriesParam) {
+                dailyCaloriesInput.value = caloriesParam;
+                nextStepBtn.click();
+            }
+        };
+    </script>
+</body>
+</html>

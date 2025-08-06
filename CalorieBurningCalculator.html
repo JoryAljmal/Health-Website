@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>حاسبة لحرق السعرات الحرارية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        :root {
+            --primary-green: #81C784;
+            --primary-teal: #00A388;
+            --white: #fff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--white);
+            color: var(--text-color);
+            direction: rtl;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden; 
+        }
+
+        .home-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 28px;
+            color: var(--primary-teal);
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+
+        .home-icon:hover {
+            transform: scale(1.1);
+        }
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .particles-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .calculator-container {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .calculator-container h1 {
+            color: var(--primary-teal);
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+        
+        .calculator-container h2 {
+            font-size: 24px;
+            color: var(--primary-teal);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            appearance: none;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-teal);
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--primary-green), var(--primary-teal));
+            color: var(--white);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .activity-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .activity-option {
+            background-color: #f0f0f0;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid #ddd;
+        }
+        
+        .activity-option:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .activity-option.selected {
+            background-color: var(--primary-teal);
+            color: var(--white);
+            border-color: var(--primary-teal);
+        }
+        
+        .activity-option.selected i.fa-solid {
+            color: var(--white);
+        }
+
+        .activity-option i {
+            color: var(--primary-teal);
+            font-size: 24px;
+            margin-left: 10px;
+        }
+
+        .activity-option-content {
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-option-content .icon {
+            font-size: 24px;
+        }
+        
+        .activity-option-content .name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .activity-option .time-display {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .activity-option.selected .time-display {
+            color: var(--white);
+        }
+
+        .activity-option .check-icon {
+            color: #fff;
+            font-size: 24px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            margin-right: 10px;
+        }
+
+        .activity-option.selected .check-icon {
+            opacity: 1;
+        }
+        
+        #start-btn-view {
+            background: #ccc;
+            cursor: not-allowed;
+            color: #fff;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background 0.3s, transform 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        #start-btn-view:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        #start-btn-view:disabled {
+            opacity: 0.6;
+        }
+        
+        #start-btn-view.active {
+            background: linear-gradient(to right, var(--primary-green), var(--primary-teal));
+            cursor: pointer;
+        }
+        
+        .counter-view {
+            text-align: center;
+        }
+
+        .counter-circle {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+        }
+
+        .counter-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotate(-90deg);
+        }
+        
+        .circle-bg {
+            fill: none;
+            stroke: #eee;
+            stroke-width: 10;
+        }
+        
+        .circle-progress {
+            fill: none;
+            stroke: var(--primary-teal);
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s linear;
+        }
+
+        .counter-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary-teal);
+        }
+
+        .counter-activity {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+        
+        .counter-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .counter-btn {
+            width: 50%;
+            padding: 15px 10px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            background: var(--primary-teal);
+            color: var(--white);
+        }
+
+        .counter-btn.pause {
+            background: #e74c3c;
+        }
+        
+        .counter-btn.back {
+            background: #95a5a6;
+        }
+        
+        .counter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        @media screen and (max-width: 600px) {
+            .home-icon {
+                font-size: 24px;
+                top: 15px;
+                right: 15px;
+            }
+
+            .calculator-container {
+                padding: 30px 20px;
+            }
+
+            .calculator-container h1 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+
+            .calculator-container h2 {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .form-group input {
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+            
+            .activity-option {
+                padding: 15px;
+            }
+            
+            .activity-option-content .name {
+                font-size: 16px;
+            }
+            
+            .activity-option i {
+                font-size: 20px;
+            }
+
+            .counter-circle {
+                width: 160px;
+                height: 160px;
+            }
+
+            .counter-svg {
+                width: 160px;
+                height: 160px;
+            }
+
+            .circle-bg, .circle-progress {
+                r: 75;
+                cx: 80;
+                cy: 80;
+            }
+
+            .counter-svg .circle-progress {
+                stroke-dasharray: 471.2;
+            }
+
+            .counter-text {
+                font-size: 40px;
+                line-height: 160px;
+            }
+            
+            .counter-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .counter-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-icon">
+        <i class="fas fa-home"></i>
+    </a>
+    
+    <div class="particles-container"></div>
+    <div class="calculator-container">
+        
+        <div id="calorie-input-view" class="view active">
+            <h1>حاسبة لحرق السعرات الحرارية</h1>
+            <form id="calorie-form">
+                <div class="form-group">
+                    <input type="number" id="calories" placeholder="ادخل عدد السعرات الحرارية" required/>
+                </div>
+                <button type="submit" class="btn" id="calculate-btn">احسب</button>
+            </form>
+        </div>
+
+        <div id="activity-view" class="view">
+            <h2 id="view-title"></h2>
+            
+            <div class="activity-options">
+                <div class="activity-option" data-activity="walk" data-activity-name="مشي">
+                    <div class="activity-option-content">
+                        <i class="fa-solid fa-person-walking icon"></i>
+                        <span class="name">مشي</span>
+                    </div>
+                    <span class="time-display" id="walk-time"></span>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+                <div class="activity-option" data-activity="run" data-activity-name="جري">
+                    <div class="activity-option-content">
+                        <i class="fa-solid fa-person-running icon"></i>
+                        <span class="name">جري</span>
+                    </div>
+                    <span class="time-display" id="run-time"></span>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+                <div class="activity-option" data-activity="swim" data-activity-name="سباحة">
+                    <div class="activity-option-content">
+                        <i class="fa-solid fa-person-swimming icon"></i>
+                        <span class="name">سباحة</span>
+                    </div>
+                    <span class="time-display" id="swim-time"></span>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+                <div class="activity-option" data-activity="bike" data-activity-name="سيكل">
+                    <div class="activity-option-content">
+                        <i class="fa-solid fa-bicycle icon"></i>
+                        <span class="name">سيكل</span>
+                    </div>
+                    <span class="time-display" id="bike-time"></span>
+                    <i class="fa-solid fa-check-circle check-icon"></i>
+                </div>
+            </div>
+
+            <button id="start-btn-view" class="btn" disabled>يلا نبدأ</button>
+        </div>
+
+        <div id="counter-view" class="view">
+            <h2 id="counter-activity-name"></h2>
+            <div class="counter-circle">
+                <svg class="counter-svg" width="200" height="200">
+                    <circle class="circle-bg" cx="100" cy="100" r="90"></circle>
+                    <circle class="circle-progress" cx="100" cy="100" r="90" stroke-dasharray="565.48" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="counter-text" id="countdown-text"></div>
+            </div>
+            <div class="counter-buttons">
+                <button id="pause-btn" class="counter-btn">توقف</button>
+                <button id="back-btn" class="counter-btn back">العودة إلى الحاسبة</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const particlesContainer = document.querySelector('.particles-container');
+        const colors = ['#a7e9a9', '#80cbc4', '#c8e6c9', '#b2dfdb', '#e0f2f1'];
+        const particleCount = 50;
+        const particles = [];
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+
+            const size = Math.random() * 10 + 5;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+            const startX = Math.random() * window.innerWidth;
+            const startY = Math.random() * window.innerHeight;
+
+            particle.style.left = `${startX}px`;
+            particle.style.top = `${startY}px`;
+
+            particlesContainer.appendChild(particle);
+
+            particles.push({
+                el: particle,
+                x: startX,
+                y: startY,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: (Math.random() - 0.5) * 0.4
+            });
+        }
+
+        function animateParticles() {
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x <= 0 || p.x >= window.innerWidth - p.el.offsetWidth) p.vx *= -1;
+                if (p.y <= 0 || p.y >= window.innerHeight - p.el.offsetHeight) p.vy *= -1;
+
+                p.el.style.left = `${p.x}px`;
+                p.el.style.top = `${p.y}px`;
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        const calorieForm = document.getElementById('calorie-form');
+        const caloriesInput = document.getElementById('calories');
+        const calorieInputView = document.getElementById('calorie-input-view');
+        const activityView = document.getElementById('activity-view');
+        const counterView = document.getElementById('counter-view');
+        const viewTitle = document.getElementById('view-title');
+        const counterActivityName = document.getElementById('counter-activity-name');
+        const activityOptions = document.querySelectorAll('#activity-view .activity-option');
+        const startBtnView = document.getElementById('start-btn-view');
+        const countdownText = document.getElementById('countdown-text');
+        const pauseBtn = document.getElementById('pause-btn');
+        const backBtn = document.getElementById('back-btn');
+        const circleProgress = document.querySelector('.circle-progress');
+        
+        const walkTimeDisplay = document.getElementById('walk-time');
+        const runTimeDisplay = document.getElementById('run-time');
+        const swimTimeDisplay = document.getElementById('swim-time');
+        const bikeTimeDisplay = document.getElementById('bike-time');
+
+        const caloriesBurnedPerHour = {
+            walk: 250,
+            run: 600,
+            swim: 500,
+            bike: 400
+        };
+        
+        let selectedCalories = null;
+        let selectedActivityName = null;
+        let countdownInterval = null;
+        let isPaused = false;
+        let totalSeconds = 0;
+
+        function formatTime(totalHours) {
+            const hours = Math.floor(totalHours);
+            const minutes = Math.round((totalHours - hours) * 60);
+            return (hours > 0) ? `${hours} ساعة و ${minutes} دقيقة` : `${minutes} دقيقة`;
+        }
+        
+        function updateTimeDisplays(totalCalories) {
+            walkTimeDisplay.textContent = formatTime(totalCalories / caloriesBurnedPerHour.walk);
+            runTimeDisplay.textContent = formatTime(totalCalories / caloriesBurnedPerHour.run);
+            swimTimeDisplay.textContent = formatTime(totalCalories / caloriesBurnedPerHour.swim);
+            bikeTimeDisplay.textContent = formatTime(totalCalories / caloriesBurnedPerHour.bike);
+        }
+
+        function startCounter(timeInMinutes) {
+            totalSeconds = timeInMinutes * 60;
+            const radius = circleProgress.r.baseVal.value;
+            const totalDashoffset = 2 * Math.PI * radius;
+            let originalTime = totalSeconds;
+            
+            circleProgress.style.strokeDashoffset = totalDashoffset;
+            countdownText.textContent = `${Math.floor(timeInMinutes)}:${(totalSeconds % 60).toString().padStart(2, '0')}`;
+
+            countdownInterval = setInterval(() => {
+                if (!isPaused) {
+                    if (totalSeconds <= 0) {
+                        clearInterval(countdownInterval);
+                        alert('انتهى الوقت! بكذا خلصنا ممتاز عليك!');
+                        return;
+                    }
+                    totalSeconds--;
+                    
+                    const minutes = Math.floor(totalSeconds / 60);
+                    const seconds = totalSeconds % 60;
+                    countdownText.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                    
+                    const dashoffset = totalDashoffset - (totalSeconds / originalTime) * totalDashoffset;
+                    circleProgress.style.strokeDashoffset = dashoffset;
+                }
+            }, 1000);
+        }
+        
+        function switchView(fromView, toView) {
+            fromView.classList.remove('active');
+            toView.classList.add('active');
+        }
+
+        calorieForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            selectedCalories = parseFloat(caloriesInput.value);
+
+            if (isNaN(selectedCalories) || selectedCalories <= 0) {
+                alert('الرجاء إدخال عدد سعرات حرارية صحيح.');
+                return;
+            }
+            
+            viewTitle.textContent = `لحرق ${selectedCalories} سعرة حرارية، اختر ما يناسبك من الرياضات:`;
+            updateTimeDisplays(selectedCalories);
+            
+            switchView(calorieInputView, activityView);
+            startBtnView.disabled = true;
+            startBtnView.classList.remove('active');
+            activityOptions.forEach(opt => opt.classList.remove('selected'));
+        });
+
+        activityOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                activityOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                
+                selectedActivityName = option.getAttribute('data-activity-name');
+                const timeText = option.querySelector('.time-display').textContent;
+                
+                let totalMinutes = 0;
+                if (timeText.includes('ساعة')) {
+                    const parts = timeText.split('ساعة و');
+                    const hours = parseInt(parts[0]);
+                    const minutes = parseInt(parts[1].split('دقيقة')[0]);
+                    totalMinutes = hours * 60 + minutes;
+                } else {
+                    totalMinutes = parseInt(timeText.split('دقيقة')[0]);
+                }
+
+                startBtnView.disabled = false;
+                startBtnView.classList.add('active');
+                startBtnView.setAttribute('data-time', totalMinutes);
+            });
+        });
+
+        startBtnView.addEventListener('click', () => {
+            if (!startBtnView.disabled) {
+                const timeInMinutes = parseFloat(startBtnView.getAttribute('data-time'));
+                
+                switchView(activityView, counterView);
+                
+                counterActivityName.textContent = `عداد ${selectedActivityName}`;
+                isPaused = false;
+                pauseBtn.textContent = 'توقف';
+                pauseBtn.classList.remove('pause');
+                startCounter(timeInMinutes);
+            }
+        });
+        
+        pauseBtn.addEventListener('click', () => {
+            isPaused = !isPaused;
+            if (isPaused) {
+                pauseBtn.textContent = 'استئناف';
+                pauseBtn.classList.add('pause');
+            } else {
+                pauseBtn.textContent = 'توقف';
+                pauseBtn.classList.remove('pause');
+            }
+        });
+
+        backBtn.addEventListener('click', () => {
+            clearInterval(countdownInterval);
+            switchView(counterView, calorieInputView);
+            caloriesInput.value = '';
+        });
+    </script>
+</body>
+</html>
